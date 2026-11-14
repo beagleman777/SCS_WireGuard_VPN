@@ -2,9 +2,7 @@
 set -e
 
 # --- ETAP 1: SPRZĄTANIE ---
-ip netns del ns-client 2>/dev/null || true
-ip netns del ns-server 2>/dev/null || true
-ip netns del ns-router 2>/dev/null || true
+./teardown.sh
 
 # --- ETAP 2: TWORZENIE PRZESTRZENI NAZW ---
 ip netns add ns-client
@@ -64,4 +62,6 @@ ip -n ns-client addr add 192.168.4.2/24 dev wg0
 ip netns exec ns-client wg set wg0 private-key <(echo "$C_PRIV") peer "$S_PUB" allowed-ips 192.168.4.1/32 endpoint 10.0.2.2:51820
 ip -n ns-client link set wg0 up
 
-
+# --- ETAP 10: SERWER HTTP DO TESTÓW POUFNOŚCI ---
+ip netns exec ns-server python3 -m http.server 8080 >/dev/null 2>&1 &
+echo "[+] WireGuard testbed gotowy! Tunel: 192.168.4.2 <-> 192.168.4.1 (HTTP :8080)"
